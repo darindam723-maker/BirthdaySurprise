@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cute Birthday Wish</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--pink:#ff6b9a;--accent:#ffd166}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0;background:radial-gradient(circle at 10% 10%, #0b1220 0%, #071024 40%, var(--bg) 100%);color:#fff}
+    .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+    .card{width:min(880px,96%);background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    h1{margin:0 0 8px;font-size:clamp(20px,4vw,34px);letter-spacing:0.6px}
+    p.lead{margin:0 0 18px;color:#dfe9ff8a}
+
+    /* hearts */
+    .hearts{position:absolute;inset:0;pointer-events:none}
+    .heart{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%) scale(0.9);opacity:0;animation:floatUp 6s linear infinite}
+    .heart svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.25))}
+    @keyframes floatUp{0%{transform:translate(-50%,50%) scale(0.6);opacity:0}10%{opacity:1}100%{transform:translate(-50%,-140%) scale(1);opacity:0}}
+
+    .wish{display:flex;gap:20px;align-items:center}
+    .left{flex:1}
+    .right{width:300px;min-width:220px}
+
+    .cake{background:linear-gradient(180deg,#fff 0%, #ffe6f0 60%);border-radius:18px;padding:18px;text-align:center;color:#0b1220}
+    .cake .layer{height:16px;border-radius:8px;margin:8px 0;background:linear-gradient(90deg,#ff9ec4,#ffc6e6)}
+    .cake .candles{height:36px;display:flex;align-items:flex-end;gap:8px;justify-content:center}
+    .btn{display:inline-block;background:linear-gradient(90deg,var(--pink),#ff9fbd);border:none;padding:10px 16px;border-radius:12px;color:#071024;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,105,145,0.12)}
+
+    .message{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:14px;margin-top:14px;color:#f7ecf2}
+
+    .confetti{position:absolute;inset:0;pointer-events:none}
+    .confetto{position:absolute;width:10px;height:14px;opacity:0;transform:translateY(-10px) rotate(0);animation:drop 3.6s linear infinite}
+    @keyframes drop{0%{opacity:0;transform:translateY(-10vh) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(120vh) rotate(540deg)}}
+
+    footer{margin-top:18px;color:#b8c7ff6d;font-size:13px}
+
+    /* responsive */
+    @media (max-width:720px){.wish{flex-direction:column-reverse}.right{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card">
+      <div class="hearts" id="hearts"></div>
+      <div class="confetti" id="confetti"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div>
+          <h1 id="title">Happy Birthday, <span id="nameDisplay">YourLove</span> 🎂</h1>
+          <p class="lead">A tiny, magical wish wrapped with all my love — made especially for you.</p>
+        </div>
+        <div>
+          <button class="btn" id="showMsgBtn">Show Surprise ✨</button>
+          <button class="btn" id="hugBtn" style="margin-left:8px">Cute Hug 🤗</button>
+          <button class="btn" id="kissBtn" style="margin-left:8px">Cute Kiss 😘</button>
+        </div>
+      </div>
+
+      <div class="wish" style="margin-top:18px">
+        <div class="left">
+          <div class="message" id="message">
+            <!-- message injected here -->
+          </div>
+
+          <footer>Tip: edit the variable <code>girlfriendName</code> inside the HTML to personalize the name.</footer>
+        </div>
+
+        <div class="right">
+          <div class="cake" aria-hidden="true">
+            <div class="candles">
+              <div>🕯️</div><div>🕯️</div><div>🕯️</div>
+            </div>
+            <div style="font-weight:800;margin-top:6px">Make a wish!</div>
+            <div class="layer"></div>
+            <div class="layer" style="height:18px"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- PERSONALIZE HERE ---
+    const girlfriendName = "BooBoo"; // <-- change this to your girlfriend's name
+    // ------------------------
+
+    const nameDisplay = document.getElementById('nameDisplay');
+    nameDisplay.textContent = girlfriendName;
+
+    const messages = [
+      `To my sunshine ${girlfriendName} — every day with you is my favourite day. Happy Birthday! 🌸`,
+      `Your laugh is my favourite melody, your smile is my safe place. Wishing you infinite sweetness today and always. 💖`,
+      `If I could give you one thing, it would be the ability to see yourself through my eyes — then you'd know how truly loved you are. Happy birthday, love. 🎈`,
+      `Today the stars wrote your name across the sky — and I get to love you. Have the best birthday, ${girlfriendName}. ✨` 
+    ];
+
+    function randomWish(){
+      return messages[Math.floor(Math.random()*messages.length)];
+    }
+
+    // fill initial short message
+    document.getElementById('message').textContent = randomWish();
+
+    // heart + confetti generators
+    const hearts = document.getElementById('hearts');
+    const confetti = document.getElementById('confetti');
+
+    function spawnHearts(){
+      for(let i=0;i<8;i++){
+        const h = document.createElement('div');
+        h.className='heart';
+        h.style.left = (Math.random()*100)+'%';
+        h.style.top = (60 + Math.random()*40)+'%';
+        h.style.animationDuration = (4 + Math.random()*4)+'s';
+        h.style.opacity = Math.random();
+        h.innerHTML = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 20s-7-4.35-9-6.75C0.9 9.72 3 6 6.75 6 9 6 12 8 12 8s3-2 5.25-2C21 6 23.1 9.72 21 13.25 19 15.65 12 20 12 20z" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ec4"/><stop offset="1" stop-color="#ff6b9a"/></linearGradient></defs></svg>`;
+        hearts.appendChild(h);
+        setTimeout(()=>h.remove(),9000);
+      }
+    }
+
+    function spawnConfetti(){
+      for(let i=0;i<18;i++){
+        const c = document.createElement('div');
+        c.className='confetto';
+        c.style.left = (Math.random()*100)+'%';
+        c.style.background = `linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.2))`;
+        c.style.transform = `translateY(-10vh) rotate(${Math.random()*360}deg)`;
+        c.style.animationDuration = (2.4 + Math.random()*2)+'s';
+        confetti.appendChild(c);
+        setTimeout(()=>c.remove(),4200);
+      }
+    }
+
+    // show surprise button
+    document.getElementById('showMsgBtn').addEventListener('click', ()=>{
+      // pick a warm message + longer line break version
+      const long = `My dearest BooBoo,
+
+I love you soo soo muchha BooBoo, I love you more than everything. You knoww na how much I love you, also you know I can do anything for you. Mere paas sabd nhi hain appke liye kuch bolne kke liye, agar mein likhna bhi shahu toh keyboard bhi hang ho jayega kyunki aap ho hi itna special.
+
+I wish ty kunodino mk sariya najabi aro mui th najam a janis a kenka kukur hena mui pase pase thkung.
+
+And lastly, I would like to tell you that YOUR SEXY 😘
+
+Happy Birthday, my love. You mean the world to me.`;
+      const formatted = long.replace(/\\n/g,'\n\n');
+      document.getElementById('message').textContent = formatted;
+      spawnHearts();
+      spawnConfetti();
+    });
+
+    // auto-spawn every so often
+    setInterval(()=>{ spawnHearts(); },5000);
+  
+    // --- extra animations, music control, and surprise overlays ---
+    (function(){
+      // inject extra styles
+      const extraCSS = `
+        /* glowing title */
+        @keyframes glow {0%{text-shadow:0 0 6px rgba(255,107,154,0.12)}50%{text-shadow:0 0 18px rgba(255,211,230,0.18)}100%{text-shadow:0 0 6px rgba(255,107,154,0.12)}}
+        .glow { animation: glow 2.6s infinite; }
+        /* overlay */
+        .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(11,18,32,0.9),rgba(4,8,18,0.85));z-index:9999}
+        .overlay-card{background:linear-gradient(180deg,#111827, #0b1220);padding:24px;border-radius:18px;max-width:520px;width:min(94%,520px);text-align:center;box-shadow:0 20px 40px rgba(2,6,23,0.6);color:#fff}
+        .pop{transform:scale(0.86);opacity:0;animation:popIn 420ms cubic-bezier(.2,.9,.3,1) forwards}
+        @keyframes popIn{to{transform:scale(1);opacity:1}}
+        .sparkle{position:absolute;width:8px;height:8px;border-radius:50%;opacity:0;animation:twinkle 1.6s linear infinite}
+        @keyframes twinkle{0%{transform:scale(.4);opacity:0}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+      `;
+      const style = document.createElement('style'); style.textContent = extraCSS; document.head.appendChild(style);
+
+      // try to play background music when user interacts
+      const bgm = document.getElementById('bgm');
+      function tryPlayBgm(){
+        if(!bgm) return;
+        bgm.volume = 0.45;
+        const p = bgm.play();
+        if(p && p.catch){ p.catch(()=>{/* autoplay prevented; will play on user gesture */}); }
+      }
+      // play when any button is clicked
+      ['showMsgBtn','hugBtn','kissBtn'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.addEventListener('click', tryPlayBgm);
+      });
+
+      // make title glow
+      const title = document.getElementById('title'); if(title) title.classList.add('glow');
+
+      // spawn colored confetti (complements existing confetti)
+      function spawnColorConfetti(){
+        const colors = ['#ff6b9a','#ffd166','#9ae6b4','#9f7aea','#ffd1dc'];
+        for(let i=0;i<20;i++){
+          const c = document.createElement('div'); c.className='confetto';
+          c.style.left = (Math.random()*100)+'%';
+          c.style.width = (6 + Math.random()*10)+'px';
+          c.style.height = (8 + Math.random()*14)+'px';
+          c.style.background = colors[Math.floor(Math.random()*colors.length)];
+          c.style.borderRadius = (Math.random()*6)+'px';
+          c.style.transform = `translateY(-10vh) rotate(${Math.random()*360}deg)`;
+          c.style.animationDuration = (2 + Math.random()*2)+'s';
+          document.getElementById('confetti').appendChild(c);
+          setTimeout(()=>c.remove(),4200);
+        }
+      }
+
+      // create overlay helper
+      function showOverlay(kind){
+        const overlay = document.createElement('div'); overlay.className='overlay';
+        const card = document.createElement('div'); card.className='overlay-card pop';
+        let html = '';
+        if(kind==='hug'){
+          html = `<div style="font-size:28px;margin-bottom:8px">Big Warm Hug 🤗</div><div style="margin-bottom:12px">Close your eyes — imagine my arms wrapped tight around you. Feels safe, right?</div><div style=\"font-weight:700;color:#ffdede\">I am always here for you, BooBoo.</div>`;
+        } else if(kind==='kiss'){
+          html = `<div style="font-size:28px;margin-bottom:8px">Sweet Kiss 😘</div><div style="margin-bottom:12px">A little kiss blown your way — soft, shy, and full of love.</div><div style=\"font-weight:700;color:#ffdede\">Can’t wait to kiss you in person.</div>`;
+        } else {
+          html = `<div style="font-size:28px;margin-bottom:8px">Surprise ✨</div><div style="margin-bottom:12px">Love you endlessly.</div>`;
+        }
+        card.innerHTML = html;
+        overlay.appendChild(card);
+
+        // sparkles
+        for(let i=0;i<12;i++){
+          const s = document.createElement('div'); s.className='sparkle';
+          s.style.left = (10 + Math.random()*80)+'%';
+          s.style.top = (10 + Math.random()*80)+'%';
+          s.style.background = ['#ffd166','#ff9ec4','#9ae6b4'][Math.floor(Math.random()*3)];
+          s.style.animationDelay = (Math.random()*0.9)+'s';
+          overlay.appendChild(s);
+        }
+
+        document.body.appendChild(overlay);
+        spawnColorConfetti(); spawnHearts();
+        setTimeout(()=>{ overlay.classList.add('fade'); overlay.remove(); },4200);
+      }
+
+      // attach buttons
+      const hugBtn = document.getElementById('hugBtn');
+      if(hugBtn) hugBtn.addEventListener('click', ()=>{ document.getElementById('message').textContent = `Come here BooBoo 🤗
+
+This is your warm, tight, soft, cutest hug from me. I wish I could hold you close right now and never let you go. Your hug is my peace, my comfort, my home.`; showOverlay('hug'); });
+      const kissBtn = document.getElementById('kissBtn');
+      if(kissBtn) kissBtn.addEventListener('click', ()=>{ document.getElementById('message').textContent = `Mwahhh 😘😘😘
+
+A cute, soft kiss for my cutest BooBoo. You don’t know how much I crave your lips, your smile, your touch. Here is a small virtual kiss until I give you the real one.`; showOverlay('kiss'); });
+
+      // improve heart spawn a bit (gentler scale and fade)
+      const originalSpawnHearts = window.spawnHearts;
+      window.spawnHearts = function(){ originalSpawnHearts(); // call existing
+        // extra floaty tiny hearts
+        for(let i=0;i<6;i++){
+          const h = document.createElement('div'); h.className='heart';
+          h.style.left = (Math.random()*100)+'%'; h.style.top = (60 + Math.random()*40)+'%';
+          h.style.animationDuration = (3 + Math.random()*3)+'s'; h.style.opacity = 0.7 - Math.random()*0.4;
+          h.innerHTML = `<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 20s-7-4.35-9-6.75C0.9 9.72 3 6 6.75 6 9 6 12 8 12 8s3-2 5.25-2C21 6 23.1 9.72 21 13.25 19 15.65 12 20 12 20z\" fill=\"#ff6b9a\"/></svg>`;
+          document.getElementById('hearts').appendChild(h);
+          setTimeout(()=>h.remove(),7000);
+        }
+      };
+
+    })();
+
+  </script>
+  <audio id="bgm" src="music.mp3" loop hidden></audio>
+  <!-- Place a file named 'music.mp3' next to this HTML to enable background music. -->
+</body>
+</html>
